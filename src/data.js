@@ -40,6 +40,12 @@ export function rollBoons( god, run, luck = 0 ) {
 	return out;
 
 }
+/** pairs are [ first room, from room 12 on ]: damage taken, enemy speed (longer warnings), enemy health; then seconds safe after a hit, healing per cleared room, free revives, simultaneous attackers and enemies per wave removed */
+export const DIFF = {
+	easy: { n: '쉬움', dmg: [ 0.35, 0.6 ], sp: [ 0.66, 0.82 ], hp: [ 0.6, 0.72 ], inv: 1.3, heal: 18, lives: 2, tok: 1, cut: 1 },
+	normal: { n: '보통', dmg: [ 0.5, 0.9 ], sp: [ 0.75, 0.96 ], hp: [ 0.72, 0.92 ], inv: 0.95, heal: 8, lives: 1, tok: 0, cut: 0 },
+	hard: { n: '어려움', dmg: [ 1, 1 ], sp: [ 1, 1 ], hp: [ 1, 1 ], inv: 0.55, heal: 0, lives: 0, tok: 0, cut: 0 },
+};
 export const WEAPONS = {
 	twin: { name: '쌍신칼', desc: '빠른 3연격 · 특수: 회오리 베기', atk: [ [ 15, 0.25, 2.7, 'slashA', 1 ], [ 15, 0.25, 2.7, 'slashB', - 1 ], [ 30, 0.36, 3.1, 'spin', 1 ] ], sp: { dmg: 34, T: 0.46 }, color: 0x58e6ff },
 	glaive: { name: '청룡언월도', desc: '느리고 넓은 참격 · 특수: 땅 가르기', atk: [ [ 32, 0.4, 3.7, 'slashA', 1 ], [ 34, 0.4, 3.7, 'slashB', - 1 ], [ 55, 0.55, 4.0, 'slam', 1 ] ], sp: { dmg: 52, T: 0.55 }, color: 0xffa040 },

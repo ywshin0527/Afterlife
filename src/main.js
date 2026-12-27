@@ -2,6 +2,7 @@ import './fonts.css';
 import './style.css';
 import { Engine } from './core.js';
 import { Game } from './game.js';
+import { DIFF } from './data.js';
 import { UI } from './ui.js';
 import { Input } from './input.js';
 import { Sound } from './audio.js';
@@ -55,7 +56,7 @@ try {
 
 		if ( win ) await movie( 'video/ending.mp4' );
 		$( 'endT' ).textContent = win ? '이승에 닿다' : '황천에 잠기다'; $( 'endS' ).textContent = win ? '바리는 산 자와 죽은 자의 길을 잇는 신이 되었다' : '삼도천이 그대를 다시 나루로 실어 나른다';
-		$( 'endL' ).innerHTML = `<li>지나온 방 <b>${ R.n }</b></li><li>쓰러뜨린 적 <b>${ R.kills }</b></li><li>걸린 시간 <b>${ Math.floor( R.t / 60 ) }:${ String( Math.floor( R.t % 60 ) ).padStart( 2, '0' ) }</b></li><li>얻은 넋 <b>${ R.soul }</b></li>`; ui.show( 'end' );
+		$( 'endL' ).innerHTML = `<li>지나온 방 <b>${ R.n }</b></li><li>쓰러뜨린 적 <b>${ R.kills }</b></li><li>걸린 시간 <b>${ Math.floor( R.t / 60 ) }:${ String( Math.floor( R.t % 60 ) ).padStart( 2, '0' ) }</b></li><li>얻은 넋 <b>${ R.soul }</b></li>${ ! win && game.mercy() ? `<li>저승이 익숙해졌다 · 받는 피해 <b>-${ Math.round( game.mercy() * 100 ) }%</b></li>` : '' }`; ui.show( 'end' );
 
 	};
 	$( 'again' ).onclick = () => { ui.show( 'end', false ); game.hub(); };
@@ -63,6 +64,8 @@ try {
 	$( 'load' ).classList.add( 'done' ); ui.show( 'title' );
 	const begin = async first => { ui.show( 'title', false ); $( 'mute' ).hidden = false; snd.init(); snd.load(); if ( first ) await movie( 'video/intro.mp4' ); running = true; last = performance.now(); game.save.saw = 1; game.store(); await game.hub(); if ( ! game.save.talk ) game.talkHub(); };
 	$( 'start' ).onclick = () => begin( ! game.save.saw ); $( 'story' ).onclick = () => begin( true ); $( 'story' ).hidden = ! game.save.saw;
+	const label = () => { $( 'diff' ).textContent = $( 'diff2' ).textContent = '난이도 ' + game.diff.n; };
+	$( 'diff' ).onclick = $( 'diff2' ).onclick = () => { const o = Object.keys( DIFF ); game.save.diff = o[ ( o.indexOf( game.save.diff || 'normal' ) + 1 ) % o.length ]; game.store(); label(); if ( game.mode !== 'run' ) game.run.lives = ( game.save.meta.life || 0 ) + game.diff.lives; }; label();
 	$( 'mute' ).onclick = $( 'mute2' ).onclick = mute; $( 'resume' ).onclick = () => pause( false ); $( 'pbtn' ).onclick = () => pause( true );
 	$( 'quit' ).onclick = () => { pause( false ); if ( game.mode === 'run' && ! game.busy ) { game.save.soul += game.run.soul; game.store(); game.hub(); } };
 	$( 'qual' ).onclick = () => { const o = [ '자동', '높음', '중간', '낮음' ], i = ( o.indexOf( $( 'qual' ).dataset.v || '자동' ) + 1 ) % 4; $( 'qual' ).dataset.v = o[ i ]; $( 'qual' ).textContent = '화질 ' + o[ i ]; eng.auto = i === 0; eng.setLevel( [ 0, 0, 1, 3 ][ i ] ); };
