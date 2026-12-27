@@ -61,7 +61,7 @@ try {
 	$( 'again' ).onclick = () => { ui.show( 'end', false ); game.hub(); };
 	$( 'backend' ).textContent = eng.webgpu ? 'WebGPU' : 'WebGL 2';
 	$( 'load' ).classList.add( 'done' ); ui.show( 'title' );
-	const begin = async first => { ui.show( 'title', false ); $( 'mute' ).hidden = false; await snd.init(); snd.load(); if ( first ) await movie( 'video/intro.mp4' ); running = true; last = performance.now(); game.save.saw = 1; game.store(); await game.hub(); if ( ! game.save.talk ) game.talkHub(); };
+	const begin = async first => { ui.show( 'title', false ); $( 'mute' ).hidden = false; snd.init(); snd.load(); if ( first ) await movie( 'video/intro.mp4' ); running = true; last = performance.now(); game.save.saw = 1; game.store(); await game.hub(); if ( ! game.save.talk ) game.talkHub(); };
 	$( 'start' ).onclick = () => begin( ! game.save.saw ); $( 'story' ).onclick = () => begin( true ); $( 'story' ).hidden = ! game.save.saw;
 	$( 'mute' ).onclick = $( 'mute2' ).onclick = mute; $( 'resume' ).onclick = () => pause( false ); $( 'pbtn' ).onclick = () => pause( true );
 	$( 'quit' ).onclick = () => { pause( false ); if ( game.mode === 'run' && ! game.busy ) { game.save.soul += game.run.soul; game.store(); game.hub(); } };

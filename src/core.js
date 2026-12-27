@@ -25,7 +25,7 @@ export class Engine {
 		this.shake = 0;
 		this.grade = uniform( new THREE.Color( 1, 1, 1 ) );
 		this.hurt = uniform( 0 );
-		this.maxDpr = Math.min( window.devicePixelRatio || 1, this.coarse ? 1.3 : 1.6 );
+		this.maxDpr = Math.min( window.devicePixelRatio || 1, this.coarse ? 1.75 : 1.6 );
 		this.scale = 1; this.level = 0; this.auto = true; this.acc = 0; this.n = 0;
 
 		this.sun = new THREE.DirectionalLight( 0xffffff, 2.6 );
