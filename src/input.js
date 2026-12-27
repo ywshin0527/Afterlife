@@ -10,8 +10,16 @@ export class Input {
 		addEventListener( 'blur', () => { this.k = {}; this.hold = {}; } );
 		addEventListener( 'pointermove', e => { if ( e.pointerType === 'mouse' ) { this.mx = e.clientX / innerWidth * 2 - 1; this.my = 1 - e.clientY / innerHeight * 2; } } );
 		const cv = document.getElementById( 'game' );
-		cv.addEventListener( 'pointerdown', e => { if ( e.pointerType !== 'mouse' ) return; this.mode = 'mouse'; this.press( e.button === 2 ? 'special' : 'attack' ); } );
-		addEventListener( 'pointerup', e => { if ( e.pointerType === 'mouse' ) { if ( e.button === 2 ) this.hold.special = 0; else this.hold.attack = 0; } } );
+		// While one mouse button is down the browser reports the others only as pointermove, so compare the whole button state on every event.
+		this.btn = 0;
+		const buttons = e => {
+
+			if ( e.pointerType !== 'mouse' ) return;
+			for ( const [ bit, a ] of [ [ 1, 'attack' ], [ 2, 'special' ] ] ) { const now = e.buttons & bit, was = this.btn & bit; if ( now && ! was && e.target === cv ) { this.mode = 'mouse'; this.press( a ); } else if ( ! now && was ) this.hold[ a ] = 0; }
+			this.btn = e.buttons;
+
+		};
+		for ( const n of [ 'pointerdown', 'pointermove', 'pointerup', 'pointercancel' ] ) addEventListener( n, buttons );
 		addEventListener( 'contextmenu', e => e.preventDefault() );
 		// touch
 		const zone = document.getElementById( 'stick' ), nub = document.getElementById( 'nub' ), base = document.getElementById( 'base' );

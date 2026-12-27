@@ -202,7 +202,7 @@ export class Game {
 
 				if ( i.take( 'ult' ) && p.gauge >= 100 && this.mode === 'run' ) { p.gauge = 0; p.st = 'ult'; p.tm = 0; p.T = 0.75; p.inv = 1.4; p.act = 'raise'; this.flash( 0xfff0c0 ); this.snd.play( 'gong' ); this.fx.wave( p.x, p.z, 11, 0xffd060, 0.8 ); this.fx.wave( p.x, p.z, 7, 0xff4060, 0.6 ); this.shots.length = 0; this.eng.shake = 0.6; for ( const e of this.es.slice() ) if ( Math.hypot( e.x - p.x, e.z - p.z ) < 11 ) { this.fx.bolt( e.x, 8, e.z, e.x, 1, e.z, 0xffe080, 0.6 ); this.hurt( e, 130, { kx: e.x - p.x, kz: e.z - p.z, k: 12 } ); if ( ! e.T.boss ) e.stun = 1.2; } }
 				else if ( i.take( 'cast' ) ) { if ( p.ammo > 0 ) { p.ammo --; p.yaw = this.aimYaw(); p.st = 'cast'; p.tm = 0; p.T = 0.24; p.act = 'cast'; const b = R.slot.cast; this.shot( p.x + Math.sin( p.yaw ) * 0.8, p.z + Math.cos( p.yaw ) * 0.8, p.yaw, 17, 42, b ? GODS[ b.god ].hex : 0xffd060, 0.6, { mine: true, slot: 'cast', home: true, life: 1.6 } ); this.snd.play( 'cast' ); } else this.ui.toast( '부적이 없다' ); }
-				else if ( i.want( 'special' ) ) { i.q.special = 0; p.yaw = this.aimYaw(); p.st = 'special'; p.tm = 0; p.T = p.W.sp.T; p.fired = 0; p.act = { twin: 'spin', glaive: 'slam', bow: 'shoot' }[ this.save.weapon ]; }
+				else if ( i.take( 'special' ) ) { p.yaw = this.aimYaw(); p.st = 'special'; p.tm = 0; p.T = p.W.sp.T; p.fired = 0; p.act = { twin: 'spin', glaive: 'slam', bow: 'shoot' }[ this.save.weapon ]; }
 				else if ( i.want( 'attack' ) ) { i.q.attack = 0; const A = p.W.atk[ p.combo ]; p.yaw = this.aimYaw(); p.st = 'attack'; p.tm = 0; p.T = A[ 1 ] * ( H.haste ? 0.82 : 1 ); p.fired = 0; p.cur = A; p.ci = p.combo; p.combo = ( p.combo + 1 ) % 3; p.comboT = p.T + 0.55; p.act = A[ 3 ]; }
 
 			}
