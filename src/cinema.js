@@ -29,7 +29,7 @@ export class Cinema {
 }
 const moon = ( c, x, y, z, r, col, i = 0.9 ) => { const m = new THREE.MeshBasicNodeMaterial( { color: new THREE.Color( col ).multiplyScalar( i ), fog: false } ), o = new THREE.Mesh( new THREE.SphereGeometry( r, 40, 24 ), m ); o.position.set( x, y, z ); c.eng.scene.add( o ); return o; };
 const SHOTS = {
-	river: { T: 7, cap: '옛날, 불라국 왕의 일곱째 딸은<br>태어나자마자 강물에 버려졌다.', setup( c ) {
+	river: { T: 7, cap: '옛날, 불라국 왕의 일곱째 왕자는<br>태어나자마자 강물에 버려졌다.', setup( c ) {
 
 		c.w.light( c.eng, BIOMES[ 0 ] ); c.eng.sun.intensity = 1.6; const b = new Builder();
 		b.add( box( 1.5, 0.5, 0.95 ), 0x3fa890, { p: [ 0, 0.2, 0 ], c2: 0x1a4a50 } ); b.add( box( 1.62, 0.1, 1.07 ), 0xf0bc50, { p: [ 0, 0.47, 0 ] } ); b.add( sph( 0.24 ), 0xf5d8c0, { p: [ 0.36, 0.62, 0 ] } ); b.add( sph( 0.25 ), 0x1a1016, { p: [ 0.42, 0.66, 0 ], s: [ 0.95, 1, 1 ] } ); b.add( sph( 0.42 ), 0xf4eee6, { p: [ - 0.18, 0.5, 0 ], s: [ 1.3, 0.55, 0.85 ] } ); b.add( box( 0.16, 0.06, 0.8 ), 0xd01f38, { p: [ - 0.12, 0.72, 0 ] } );
@@ -59,7 +59,7 @@ const SHOTS = {
 
 	imugi: { T: 2.8, cut: 1, setup( c ) { c.w.build( c.eng, 1, { hx: 12, hz: 9, cut: 4, doors: 0 } ); c.h = c.rig( 'imugi', 0, 0, 0 ); c.e = { x: - 3, z: - 7, yaw: 0, lift: 2.6, jaw: 0, rig: c.h }; c.sun( 5, 9, 8 ); }, tick( c, t, dt ) { const e = c.e, k = t / 2.8; e.yaw = Math.sin( t * 2.6 ) * 0.75; e.x += Math.sin( e.yaw ) * 5 * dt; e.z += Math.cos( e.yaw ) * 5 * dt; e.lift = 2.4 + Math.sin( t * 3 ) * 0.7; e.jaw = t > 1.3 ? 1 : 0; serpent( e, dt, t ); c.cam( e.x + 1.6, 1.9, e.z + L( 6.4, 4.4, k ), e.x, 2.7, e.z, 44 ); if ( t > 1.3 ) c.fx.glow.push( e.x + Math.sin( e.yaw ), e.lift + 0.6, e.z + Math.cos( e.yaw ), 1.4 + k, 0.3, 1, 0.9, 0.7 ); } },
 
-	eyes: { T: 2.6, cut: 1, cap: '“그렇다면—”', setup( c ) { c.w.build( c.eng, 2, { hx: 12, hz: 9, cut: 4, doors: 0 } ); c.h = c.rig( 'twin', 0, 0, 0.28 ); G.ink.value = 0.22; c.sun( 5, 5, 8 ); }, tick( c, t ) { c.cam( 0.05, 1.72, L( 1.7, 1.25, t / 2.6 ), 0.02, 1.69, 0, 30 ); } },
+	eyes: { T: 2.6, cut: 1, cap: '“그렇다면—”', setup( c ) { c.w.build( c.eng, 2, { hx: 12, hz: 9, cut: 4, doors: 0 } ); c.h = c.rig( 'twin', 0, 0, 0.28 ); G.ink.value = 0.22; c.sun( 5, 5, 8 ); }, tick( c, t ) { c.cam( 0.05, 1.86, L( 1.7, 1.25, t / 2.6 ), 0.02, 1.83, 0, 30 ); } },
 
 	fight: { T: 6.4, cut: 1, cap: '“베어서라도, 돌아간다.”', setup( c ) {
 

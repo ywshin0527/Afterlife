@@ -1,6 +1,5 @@
 // development-only page: character sheets and dialogue portraits
-import '@fontsource/song-myung/400.css';
-import '@fontsource/gowun-batang/400.css';
+import './fonts.css';
 import { Engine, G, THREE } from './core.js';
 import { makeRig, animate, SEG, SEGL } from './chars.js';
 
@@ -11,7 +10,7 @@ eng.scene.background = new THREE.Color( 0x1a1426 );
 eng.sun.position.set( 4, 8, 7 );
 const rigs = [];
 const PORT = { // bg, rim, camera distance, look height, yaw, act
-	twin: [ 0x3a1024, 0xffb060, 1.55, 1.52, 0.42, null ], gangrim: [ 0x0e1a30, 0x70b8ff, 1.75, 1.72, - 0.4, null ], ox: [ 0x401408, 0xff7030, 2.5, 1.74, - 0.42, 'offer' ],
+	twin: [ 0x3a1024, 0xffb060, 1.65, 1.7, 0.42, null ], gangrim: [ 0x0e1a30, 0x70b8ff, 1.75, 1.72, - 0.4, null ], ox: [ 0x401408, 0xff7030, 2.5, 1.74, - 0.42, 'offer' ],
 	yeomra: [ 0x34060e, 0xffb040, 2.3, 2.15, - 0.38, null ], imugi: [ 0x062c34, 0x50ffe8, 5.2, 1.7, 0.75, null ],
 };
 export function poseImugi( r, f ) { for ( let i = 0; i < SEG; i ++ ) { const [ x, y, z, yaw, pitch ] = f( i ); const b = r.b[ 's' + i ]; b.position.set( x, y, z ); b.rotation.set( pitch || 0, yaw || 0, 0, 'YXZ' ); } }

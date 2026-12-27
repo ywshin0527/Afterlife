@@ -11,8 +11,9 @@ export class Engine {
 	constructor( canvas, opt = {} ) {
 
 		const q = new URLSearchParams( location.search );
+		let lost = false; try { lost = sessionStorage.getItem( 'webgl' ) === '1'; } catch { /* storage blocked */ }
 		this.coarse = matchMedia( '(pointer: coarse)' ).matches;
-		this.renderer = new THREE.WebGPURenderer( { canvas, antialias: ! this.coarse, powerPreference: 'high-performance', forceWebGL: q.has( 'webgl' ) } );
+		this.renderer = new THREE.WebGPURenderer( { canvas, antialias: ! this.coarse, powerPreference: 'high-performance', forceWebGL: lost || q.has( 'webgl' ) } );
 		const r = this.renderer;
 		r.toneMapping = THREE.ACESFilmicToneMapping;
 		r.toneMappingExposure = 1.05;

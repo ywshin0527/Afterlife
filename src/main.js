@@ -1,6 +1,4 @@
-import '@fontsource/song-myung/400.css';
-import '@fontsource/gowun-batang/400.css';
-import '@fontsource/gowun-batang/700.css';
+import './fonts.css';
 import './style.css';
 import { Engine } from './core.js';
 import { Game } from './game.js';
@@ -48,7 +46,7 @@ try {
 	await eng.init();
 	// a lost WebGPU device cannot be revived: reopen once on the WebGL 2 backend
 	let leaving = false; addEventListener( 'pagehide', () => { leaving = true; } );
-	if ( eng.webgpu ) eng.renderer.backend.device.lost.then( () => { if ( leaving ) return; const u = new URL( location.href ); u.searchParams.set( 'webgl', '' ); location.replace( u ); } );
+	if ( eng.webgpu ) eng.renderer.backend.device.lost.then( () => { if ( leaving ) return; try { sessionStorage.setItem( 'webgl', '1' ); location.reload(); } catch { const u = new URL( location.href ); u.searchParams.set( 'webgl', '' ); location.replace( u ); } } );
 	for ( const n of [ 'twin', 'gangrim', 'ox', 'imugi', 'yeomra' ] ) new Image().src = `portraits/${ n }.webp`;
 	await Promise.race( [ Promise.all( [ document.fonts.load( '40px "Song Myung"', '황천역행乾兌離震巽坎艮坤' ), document.fonts.load( '20px "Gowun Batang"', '바리저승' ) ] ), new Promise( r => setTimeout( r, 5000 ) ) ] );
 	game = new Game( eng, ui, new Input( ui ), snd ); window.__game = game; await game.prewarm( bar );
