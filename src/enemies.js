@@ -86,7 +86,7 @@ export function serpent( e, dt, time ) {
 	s[ 0 ].set( e.x, e.lift + 0.55 + Math.sin( time * 3 ) * 0.1, e.z );
 	for ( let i = 1; i < SEG; i ++ ) { const p = s[ i - 1 ], c = s[ i ]; c.y = damp( c.y, 0.62 * Math.max( 0.25, 1 - i / SEG ) + Math.sin( time * 2.5 - i * 0.6 ) * 0.14 + Math.max( 0, e.lift - i * 0.45 ), 9, dt ); const dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, l = Math.hypot( dx, dy, dz ) || 1; c.set( p.x + dx / l * k, p.y + dy / l * k, p.z + dz / l * k ); }
 	const b = e.rig.b; for ( let i = 0; i < SEG; i ++ ) { const c = s[ i ], q = s[ Math.max( 0, i - 1 ) ], n = s[ Math.min( SEG - 1, i + 1 ) ], o = b[ 's' + i ]; o.position.copy( c ); if ( i ) o.rotation.set( - Math.atan2( q.y - n.y, Math.hypot( q.x - n.x, q.z - n.z ) ), Math.atan2( q.x - n.x, q.z - n.z ), 0, 'YXZ' ); else o.rotation.set( ( e.lift - 1 ) * 0.12, e.yaw, 0, 'YXZ' ); }
-	b.jaw.rotation.x = damp( b.jaw.rotation.x, e.jaw ? 0.75 : 0.12, 10, dt );
+	b.jaw.rotation.x = damp( b.jaw.rotation.x, e.jaw ? 0.8 : 0.3, 10, dt );
 
 }
 export { pick };
