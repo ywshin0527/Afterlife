@@ -38,12 +38,13 @@ npm run build    # dist/ 생성
 
 ## 영상과 초상화 다시 만들기
 
-`public/video`, `public/portraits`는 게임 엔진으로 렌더링한 결과입니다(`src/cinema.js`, `src/studio.js`).
+`public/video`, `public/portraits`, `public/music`은 게임 코드로 렌더링한 결과입니다(`src/cinema.js`, `src/studio.js`, `src/audio.js`).
 
 ```bash
 node tools/film.mjs still <폴더> river,king        # 장면별 정지 화면
 node tools/film.mjs render <폴더> river,road,...   # 장면별 mp4
 node tools/film.mjs score <폴더> intro,ending      # 음악 wav
+node tools/film.mjs music <폴더> hub,river,fire,court,boss   # 배경음악 wav
 node tools/film.mjs portraits <폴더>
 node tools/play.mjs <폴더> title|r0|r1|r2|ox|imugi|yeomra|touch   # 자동 플레이 점검
 ```

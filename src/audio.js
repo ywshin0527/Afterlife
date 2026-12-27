@@ -1,4 +1,4 @@
-/* All sound is synthesised. Music loops are rendered offline once, then played back as buffers (no per-frame cost). */
+/* Effects are synthesised live. Music loops are composed by renderTrack(), rendered ahead of time (tools/film.mjs music) and shipped as files. */
 const mtof = m => 440 * 2 ** ( ( m - 69 ) / 12 );
 let NOISE; const noise = c => { if ( NOISE ) return NOISE; NOISE = new AudioBuffer( { length: 44100, sampleRate: 44100, numberOfChannels: 1 } ); const d = NOISE.getChannelData( 0 ); for ( let i = 0; i < d.length; i ++ ) d[ i ] = Math.random() * 2 - 1; return NOISE; };
 const PL = {};
@@ -24,7 +24,10 @@ export function bus( c, out, wet = 0.25 ) { const m = c.createGain(), comp = c.c
 const SC = [ 0, 3, 5, 7, 10 ]; // 계면조-like minor pentatonic
 const seeded = s => () => ( s = ( s * 16807 ) % 2147483647 ) / 2147483647;
 const TRACKS = { hub: { bpm: 66, root: 50, seed: 11, drums: 0, seq: 0, fl: 1 }, river: { bpm: 108, root: 50, seed: 23, drums: 1, seq: 1, fl: 1 }, fire: { bpm: 122, root: 48, seed: 41, drums: 2, seq: 1, fl: 0 }, court: { bpm: 126, root: 53, seed: 77, drums: 2, seq: 1, fl: 1 }, boss: { bpm: 146, root: 45, seed: 97, drums: 3, seq: 2, fl: 1 } };
-async function renderTrack( k ) {
+const loopLen = k => 1920 / TRACKS[ k ].bpm; // 8 bars of 12/8
+export const TRACK_NAMES = Object.keys( TRACKS );
+/** one loop plus half a second of its own beginning, so playback can loop inside the file regardless of codec padding */
+export async function renderTrack( k ) {
 
 	const T = TRACKS[ k ], R = seeded( T.seed ), b = 60 / T.bpm / 3, bars = 8, L = bars * 12 * b, c = new OfflineAudioContext( 2, Math.ceil( L * 2 * 44100 ), 44100 ), o = bus( c, c.destination, T.drums ? 0.2 : 0.5 );
 	const motif = Array.from( { length: 24 }, () => R() < ( T.seq ? 0.62 : 0.3 ) ? R() * 9 | 0 : - 1 ), mel = Array.from( { length: 8 }, () => 3 + ( R() * 6 | 0 ) ), prog = [ 0, 0, 3, 5, 0, 7, 3, 5 ], n = i => T.root + SC[ ( ( i % 5 ) + 5 ) % 5 ] + 12 * Math.floor( i / 5 );
@@ -46,8 +49,8 @@ async function renderTrack( k ) {
 		if ( r % 4 === 0 ) I.gong( c, o, t, 0.2, mtof( T.root - 5 ), 4 );
 
 	}
-	const full = await c.startRendering(), s = Math.floor( L * 44100 ), out = new AudioBuffer( { length: s, sampleRate: 44100, numberOfChannels: 2 } );
-	for ( let k = 0; k < 2; k ++ ) out.copyToChannel( full.getChannelData( k ).subarray( s, s * 2 ), k ); return out;
+	const full = await c.startRendering(), s = Math.floor( L * 44100 ), N = s + 22050, out = new AudioBuffer( { length: N, sampleRate: 44100, numberOfChannels: 2 } );
+	for ( let k = 0; k < 2; k ++ ) { const d = full.getChannelData( k ), q = out.getChannelData( k ); for ( let i = 0; i < N; i ++ ) q[ i ] = d[ s + i % s ] * 0.8; } return out;
 
 }
 
@@ -55,8 +58,8 @@ export class Sound {
 
 	constructor() { this.tracks = {}; this.last = {}; this.muted = false; }
 	async init() { if ( this.ctx ) return this.ctx.resume(); const C = window.AudioContext || window.webkitAudioContext; if ( ! C ) return; this.ctx = new C(); this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : 0.8; this.out.connect( this.ctx.destination ); this.sfx = bus( this.ctx, this.out, 0.12 ); this.mus = this.ctx.createGain(); this.mus.gain.value = 0.55; this.mus.connect( this.out ); }
-	async load() { for ( const k in TRACKS ) { try { this.tracks[ k ] = await renderTrack( k ); if ( this.want === k ) { this.want = null; this.music( k ); } } catch { /* sound is optional */ } } this.ready = true; }
-	music( k ) { if ( k === this.want ) return; this.want = k; if ( ! this.ctx ) return; const t = this.ctx.currentTime; if ( this.cur ) { const c = this.cur; c.g.gain.cancelScheduledValues( t ); c.g.gain.setTargetAtTime( 0, t, 0.5 ); c.s.stop( t + 2.5 ); this.cur = null; } if ( ! k || ! this.tracks[ k ] ) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = this.tracks[ k ]; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime( 1, t + 0.2, 0.6 ); s.connect( g ).connect( this.mus ); s.start( t ); this.cur = { s, g }; }
+	async load() { await Promise.all( TRACK_NAMES.map( async k => { try { this.tracks[ k ] = await this.ctx.decodeAudioData( await ( await fetch( `music/${ k }.m4a` ) ).arrayBuffer() ); if ( this.want === k ) { this.want = null; this.music( k ); } } catch { /* sound is optional */ } } ) ); this.ready = true; }
+	music( k ) { if ( k === this.want ) return; this.want = k; if ( ! this.ctx ) return; const t = this.ctx.currentTime; if ( this.cur ) { const c = this.cur; c.g.gain.cancelScheduledValues( t ); c.g.gain.setTargetAtTime( 0, t, 0.5 ); c.s.stop( t + 2.5 ); this.cur = null; } if ( ! k || ! this.tracks[ k ] ) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = this.tracks[ k ]; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + loopLen( k ); g.gain.value = 0; g.gain.setTargetAtTime( 1, t + 0.2, 0.6 ); s.connect( g ).connect( this.mus ); s.start( t ); this.cur = { s, g }; }
 	mute( m ) { this.muted = m; if ( this.out ) this.out.gain.setTargetAtTime( m ? 0 : 0.8, this.ctx.currentTime, 0.05 ); }
 	play( n, v = 1 ) {
 

@@ -205,7 +205,7 @@ export class Game {
 		}
 		if ( p.st ) {
 
-			p.tm += dt; const k = p.t = clamp( p.tm / p.T, 0, 1 ); let slow = 0;
+			p.tm += dt; const k = p.t = clamp( p.tm / p.T, 0, 1 ); let slow = p.st === 'attack' ? ( this.save.weapon === 'bow' ? 0.45 : 0.15 ) : 0;
 			if ( p.st === 'dash' ) { p.vx = Math.sin( p.da ) * 25; p.vz = Math.cos( p.da ) * 25; slow = null; const b = R.slot.dash, c = b ? GODS[ b.god ].hex : p.W.color; this.fx.spark( p.x, 0.5, p.z, c, 0.9, 0.28 ); this.fx.spark( p.x, 1.3, p.z, c, 0.8, 0.28 ); }
 			else if ( p.st === 'attack' && ! p.fired && k > 0.26 ) {
 
@@ -290,7 +290,7 @@ export class Game {
 		for ( const d of this.w.room.doors ) d.portal.userData.on = damp( d.portal.userData.on, d.open ? 1 : 0, 3, real );
 		if ( this.npc ) animate( this.rigs.gangrim, { run: 0, speed: 0, act: null, t: 0 }, dt, this.time );
 		// item orbs and labels
-		let li = 0; for ( const t of this.items ) { if ( t.color ) { const C = rgb( t.color ), y = 1.1 + Math.sin( this.time * 2 + t.x ) * 0.12; this.fx.glow.push( t.x, y, t.z, 1.5, C[ 0 ], C[ 1 ], C[ 2 ], 1 ); this.fx.ring.push( t.x, 0.06, t.z, 2.3, C[ 0 ], C[ 1 ], C[ 2 ], 0.8 ); if ( Math.random() < 0.25 ) this.fx.spawn( t.x + rnd( - 0.6, 0.6 ), 0.1, t.z + rnd( - 0.6, 0.6 ), 0, 1.6, 0, 0.8, 0.22, C[ 0 ], C[ 1 ], C[ 2 ], 1 ); } if ( li < 5 && ! this.busy && ( ! t.w || this.near === t ) ) { const [ sx, sy ] = this.scr( t.x, t.y, t.z ); this.ui.label( li ++, sx, sy, t.html + ( this.near === t ? `<u>${ this.inp.mode === 'touch' ? '' : '[E] ' }${ t.act }</u>` : '' ) ); } } for ( ; li < 5; li ++ ) this.ui.label( li, 0, 0, null );
+		let li = 0; for ( const t of this.items ) { if ( t.color ) { const C = rgb( t.color ), y = 1.1 + Math.sin( this.time * 2 + t.x ) * 0.12; this.fx.glow.push( t.x, y, t.z, 1.5, C[ 0 ], C[ 1 ], C[ 2 ], 1 ); this.fx.ring.push( t.x, 0.06, t.z, 2.3, C[ 0 ], C[ 1 ], C[ 2 ], 0.8 ); if ( Math.random() < 0.25 ) this.fx.spawn( t.x + rnd( - 0.6, 0.6 ), 0.1, t.z + rnd( - 0.6, 0.6 ), 0, 1.6, 0, 0.8, 0.22, C[ 0 ], C[ 1 ], C[ 2 ], 1 ); } if ( li < 5 && ! this.busy && ( ! t.w || this.near === t ) ) { const [ sx, sy ] = this.scr( t.x, t.y, t.z ); this.ui.label( li ++, sx, Math.max( innerHeight > 460 ? 150 : 118, sy ), t.html + ( this.near === t ? `<u>${ this.inp.mode === 'touch' ? '' : '[E] ' }${ t.act }</u>` : '' ) ); } } for ( ; li < 5; li ++ ) this.ui.label( li, 0, 0, null );
 		this.camera( real ); this.fx.flush(); this.hud();
 
 	}

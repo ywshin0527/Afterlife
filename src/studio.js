@@ -34,7 +34,7 @@ window.show = async ( names, { dist = 6, y = 1.1, yaw = 0.5, act = null, t = 1, 
 	for ( let i = 0; i < 2; i ++ ) { eng.render( 0 ); await new Promise( r => requestAnimationFrame( r ) ); }
 
 };
-const { Cinema, score } = await import( './cinema.js' );
+const { Cinema, score, toWav } = await import( './cinema.js' ), { renderTrack } = await import( './audio.js' );
 let cine;
-window.film = { score, begin: async id => { await Promise.all( [ document.fonts.load( '60px "Song Myung"', '황천역행黃泉逆行' ), document.fonts.load( '30px "Gowun Batang"', '바리' ), document.fonts.ready ] ); cine ??= new Cinema( eng ); return cine.begin( id ); }, cap: async () => { await document.fonts.load( '30px "Gowun Batang"', cine.cap.textContent ); await document.fonts.load( '60px "Song Myung"', cine.cap.textContent ); }, skip: n => { const r = eng.render; eng.render = () => {}; for ( let i = 0; i < n; i ++ ) cine.frame( 1 / 24 ); eng.render = r; }, frame: () => new Promise( r => requestAnimationFrame( () => { cine.frame( 1 / 24 ); r(); } ) ) };
+window.film = { score, music: async k => toWav( await renderTrack( k ) ), begin: async id => { await Promise.all( [ document.fonts.load( '60px "Song Myung"', '황천역행黃泉逆行' ), document.fonts.load( '30px "Gowun Batang"', '바리' ), document.fonts.ready ] ); cine ??= new Cinema( eng ); return cine.begin( id ); }, cap: async () => { await document.fonts.load( '30px "Gowun Batang"', cine.cap.textContent ); await document.fonts.load( '60px "Song Myung"', cine.cap.textContent ); }, skip: n => { const r = eng.render; eng.render = () => {}; for ( let i = 0; i < n; i ++ ) cine.frame( 1 / 24 ); eng.render = r; }, frame: () => new Promise( r => requestAnimationFrame( () => { cine.frame( 1 / 24 ); r(); } ) ) };
 window.ready = true;

@@ -113,8 +113,13 @@ export async function score( film ) {
 		I.pad( c, o, at[ 1 ], [ 53, 57, 60, 65 ], 8.4, 0.06, 1000 ); P( at[ 1 ] + 0.4, [ 65, 69, 72, 77, 76, 72, 69, 72, 0, 74, 72, 69, 65 ], 0.52 ); I.flute( c, o, at[ 1 ] + 3.6, 84, 3.8, 0.11 ); I.pad( c, o, at[ 2 ], [ 50, 57, 62 ], 8.4, 0.06, 800 ); for ( let i = 0; i < 6; i ++ ) I.drum( c, o, at[ 2 ] + i * 1.3, 0.45, 52, 0.8 ); P( at[ 2 ] + 0.2, [ 62, 69, 67, 65, 62, 65, 67, 72, 69, 0, 74, 72, 69 ], 0.54 ); I.flute( c, o, at[ 2 ] + 2.6, 77, 2.4 ); I.flute( c, o, at[ 2 ] + 5, 74, 2.8 ); I.gong( c, o, at[ 3 ] + 1.4, 0.6, 65, 4 ); I.pad( c, o, at[ 3 ], [ 50, 57, 62, 66 ], 5.4, 0.06, 900 ); P( at[ 3 ] + 1.4, [ 62, 66, 69, 74, 78, 81 ], 0.3 );
 
 	}
-	const b = await c.startRendering(), n = b.length, v = new DataView( new ArrayBuffer( 44 + n * 4 ) ), S = ( p, s ) => { for ( let i = 0; i < 4; i ++ ) v.setUint8( p + i, s.charCodeAt( i ) ); }; S( 0, 'RIFF' ); v.setUint32( 4, 36 + n * 4, true ); S( 8, 'WAVE' ); S( 12, 'fmt ' ); v.setUint32( 16, 16, true ); v.setUint16( 20, 1, true ); v.setUint16( 22, 2, true ); v.setUint32( 24, 44100, true ); v.setUint32( 28, 176400, true ); v.setUint16( 32, 4, true ); v.setUint16( 34, 16, true ); S( 36, 'data' ); v.setUint32( 40, n * 4, true );
-	const l = b.getChannelData( 0 ), r = b.getChannelData( 1 ); for ( let i = 0; i < n; i ++ ) { const e = Math.min( 1, ( n - i ) / 44100 / 1.2 ); v.setInt16( 44 + i * 4, clamp( l[ i ] * e, - 1, 1 ) * 32767, true ); v.setInt16( 46 + i * 4, clamp( r[ i ] * e, - 1, 1 ) * 32767, true ); }
+	return toWav( await c.startRendering(), 1.2 );
+
+}
+export function toWav( b, fade ) {
+
+	const n = b.length, v = new DataView( new ArrayBuffer( 44 + n * 4 ) ), S = ( p, s ) => { for ( let i = 0; i < 4; i ++ ) v.setUint8( p + i, s.charCodeAt( i ) ); }; S( 0, 'RIFF' ); v.setUint32( 4, 36 + n * 4, true ); S( 8, 'WAVE' ); S( 12, 'fmt ' ); v.setUint32( 16, 16, true ); v.setUint16( 20, 1, true ); v.setUint16( 22, 2, true ); v.setUint32( 24, 44100, true ); v.setUint32( 28, 176400, true ); v.setUint16( 32, 4, true ); v.setUint16( 34, 16, true ); S( 36, 'data' ); v.setUint32( 40, n * 4, true );
+	const l = b.getChannelData( 0 ), r = b.getChannelData( 1 ); for ( let i = 0; i < n; i ++ ) { const e = fade ? Math.min( 1, ( n - i ) / 44100 / fade ) : 1; v.setInt16( 44 + i * 4, clamp( l[ i ] * e, - 1, 1 ) * 32767, true ); v.setInt16( 46 + i * 4, clamp( r[ i ] * e, - 1, 1 ) * 32767, true ); }
 	const u = new Uint8Array( v.buffer ); let s = ''; for ( let i = 0; i < u.length; i += 32768 ) s += String.fromCharCode.apply( null, u.subarray( i, i + 32768 ) ); return btoa( s );
 
 }
